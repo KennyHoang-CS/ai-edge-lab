@@ -35,27 +35,27 @@ _REPOS_ALICE = [
     {"id": 101, "name": "supertool", "full_name": "alice/supertool", "private": False,
      "html_url": "https://github.com/alice/supertool",
      "description": "A useful tool", "fork": False, "url": "https://api.github.com/repos/alice/supertool",
-     "forks": 42, "stars": 980, "language": "Python",
+     "forks": 42, "stargazers_count": 980, "language": "Python",
      "open_issues_count": 5, "watchers_count": 980, "default_branch": "main"},
     {"id": 102, "name": "data-pipeline", "full_name": "alice/data-pipeline", "private": False,
      "html_url": "https://github.com/alice/data-pipeline",
      "description": "ETL pipeline", "fork": False, "url": "https://api.github.com/repos/alice/data-pipeline",
-     "forks": 33, "stars": 642, "language": "JavaScript",
+     "forks": 33, "stargazers_count": 642, "language": "JavaScript",
      "open_issues_count": 12, "watchers_count": 642, "default_branch": "main"},
     {"id": 103, "name": "cron-resume", "full_name": "alice/cron-resume", "private": False,
      "html_url": "https://github.com/alice/cron-resume",
      "description": "Resume as code", "fork": False, "url": "https://api.github.com/repos/alice/cron-resume",
-     "forks": 17, "stars": 156, "language": "HTML",
+     "forks": 17, "stargazers_count": 156, "language": "HTML",
      "open_issues_count": 2, "watchers_count": 156, "default_branch": "main"},
     {"id": 104, "name": "react-admin", "full_name": "alice/react-admin", "private": False,
      "html_url": "https://github.com/alice/react-admin",
      "description": "Admin UI", "fork": False, "url": "https://api.github.com/repos/alice/react-admin",
-     "forks": 8, "stars": 87, "language": "TypeScript",
+     "forks": 8, "stargazers_count": 87, "language": "TypeScript",
      "open_issues_count": 3, "watchers_count": 87, "default_branch": "main"},
     {"id": 105, "name": "tiny-utils", "full_name": "alice/tiny-utils", "private": False,
      "html_url": "https://github.com/alice/tiny-utils",
      "description": "Tiny helpers", "fork": False, "url": "https://api.github.com/repos/alice/tiny-utils",
-     "forks": 3, "stars": 23, "language": "CSS",
+     "forks": 3, "stargazers_count": 23, "language": "CSS",
      "open_issues_count": 1, "watchers_count": 23, "default_branch": "main"},
 ]
 
@@ -135,7 +135,7 @@ class TestGetTopRepos:
         repos = get_top_repos("alice", count=5)
         assert len(repos) == 5
         assert repos[0]["full_name"] == "alice/supertool"
-        assert repos[0]["stars"] == 980
+        assert repos[0]["stargazers_count"] == 980
 
     @mock.patch("repo_pulse.urlopen")
     def test_empty_user(self, mock_urlopen):
@@ -175,7 +175,7 @@ class TestLanguages:
     @mock.patch("repo_pulse.urlopen")
     def test_no_languages(self, mock_urlopen):
         mock_urlopen.return_value = _MockResp({})
-        repos = [{"full_name": "org/empty-repo", "language": None, "stars": 0}]
+        repos = [{"full_name": "org/empty-repo", "language": None, "stargazers_count": 0}]
         lang_bytes = analyze_languages(repos)
         assert lang_bytes == {}
 

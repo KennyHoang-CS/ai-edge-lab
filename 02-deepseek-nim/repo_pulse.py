@@ -141,7 +141,8 @@ def generate_markdown(username: str, user_data: dict, top_repos: list,
     lines.append("## Top %(count)d Repositories by Stars" % {"count": len(top_repos)})
     for i, repo in enumerate(top_repos, start=1):
         lang = repo.get("language", "N/A") or "N/A"
-        lines.append(f"{i}. **{repo['name']}** – {repo['stars']} ⭐ – {lang}")
+        stars = repo.get("stargazers_count", repo.get("stars", 0))
+        lines.append(f"{i}. **{repo['name']}** – {stars} ⭐ – {lang}")
     lines.append("")
 
     # Language distribution

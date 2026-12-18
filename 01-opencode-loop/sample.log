@@ -1,0 +1,15 @@
+2026-04-09T10:15:30Z INFO GET /index.html 200 5ms
+2026-04-09T10:15:31Z ERROR POST /api/login 500 - db timeout
+10/Oct/2000:13:55:36 -0700 "GET /apache_pb.gif HTTP/1.0" 500 2326
+Apr  9 10:15:33 host app[123]: ERROR timeout path=/api/users
+2026-04-09 10:15:34,122 WARN GET /api/users 404 user not found
+ts=2026-04-09 10:15:35 level=error status=503 endpoint=/v1/payments msg=timeout
+garbled line with no structure $$$
+2026-04-09T10:15:37Z ERROR status=bad endpoint=/broken
+INFO healthcheck ok path=/healthz no_status_here
+2026-04-09T10:15:39Z INFO GET https://api.example.com/v1/items?page=2 200
+2026/04/09 10:15:40 ERROR PUT /api/orders 502 Bad Gateway
+malformed-ts 2026-99-99T99:99:99Z ERROR GET /api/orders 500
+[2026-04-09T10:15:42Z] level=CRITICAL code=500 uri=/internal/sync message="boom"
+127.0.0.1 - - [10/Oct/2000:13:55:36 -0700] "POST /login HTTP/1.1" 401 123
+just some plain text without markers

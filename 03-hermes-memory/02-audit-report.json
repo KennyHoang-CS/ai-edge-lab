@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "total_files": 2,
+    "files_with_missing_docstring": 0,
+    "files_with_hardcoded_secrets": 0
+  },
+  "results": [
+    {
+      "path": "C:\\dev\\ai-edge-lab\\02-deepseek-nim\\repo_pulse.py",
+      "docstring": true,
+      "secrets": []
+    },
+    {
+      "path": "C:\\dev\\ai-edge-lab\\02-deepseek-nim\\test_repo_pulse.py",
+      "docstring": true,
+      "secrets": []
+    }
+  ]
+}

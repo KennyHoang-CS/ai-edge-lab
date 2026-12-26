@@ -1,0 +1,31 @@
+{
+  "run_id": "20261226-065857-13f56f",
+  "task_slug": "event-dedup",
+  "stages": [
+    {
+      "stage": "opencode-build",
+      "duration_sec": 2.00092,
+      "exit_code": 1,
+      "status": "fail"
+    },
+    {
+      "stage": "opencode-build",
+      "duration_sec": 2.00092,
+      "exit_code": 1,
+      "status": "fail"
+    },
+    {
+      "stage": "go-tests",
+      "duration_sec": 1.001254,
+      "exit_code": 1,
+      "status": "fail"
+    },
+    {
+      "stage": "nvidia-review",
+      "duration_sec": 0,
+      "exit_code": 1,
+      "status": "fail"
+    }
+  ],
+  "nvidia_model": "YOUR_MODEL"
+}

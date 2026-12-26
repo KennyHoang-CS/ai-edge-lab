@@ -1,0 +1,32 @@
+{
+  "run_id": "event-dedup-20261226-131718-a76707ac",
+  "task_slug": "event-dedup",
+  "stages": [
+    {
+      "stage": "hermes-plan",
+      "duration_sec": 878.212898,
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "stage": "opencode-build",
+      "duration_sec": 878.212898,
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "stage": "go-tests",
+      "duration_sec": 0.501191,
+      "exit_code": 0,
+      "status": "ok"
+    },
+    {
+      "stage": "nvidia-review",
+      "duration_sec": 23.082754,
+      "exit_code": 0,
+      "status": "ok"
+    }
+  ],
+  "nvidia_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "nvidia_review_model": "qwen/qwen4-35b-a3b"
+}

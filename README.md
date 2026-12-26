@@ -12,8 +12,10 @@ Wire a DeepSeek-powered harness to NVIDIA NIM inference for fast, controllable m
 ### Stage 3: Hermes Memory Loops
 Add persistent memory to agent workflows so systems can recall context, learn from prior runs, and improve over time. Focus: memory capture/retrieval, stateful loops, and grounded decision-making.
 
-### Stage 4: Multi-Agent Software Factories
+### Stage 4: Multi-Agent Software Factory (`04-agent-factory`)
 Coordinate specialized agents across planning, implementation, testing, and review to ship software as a repeatable pipeline. Focus: orchestration, handoffs, quality gates, and scalable autonomous delivery.
+
+---
 
 ## The Progressive Journey (Stages 1–4)
 
@@ -27,9 +29,15 @@ The core engineering shift of an AI software factory is moving from fragile "one
 - **Timestamped, isolated workspaces** ensure each run is clean and reproducible.
 - **Structured telemetry** records what happened at each stage, making debugging predictable.
 
-This decomposition—planning → implementation → testing → review—is the factory pattern. Each stage has a well-defined contract, and the pipeline stops (fail-fast) if any gate fails, preventing wasted effort downstream.
+**TL;DR: Key Tools (OpenCode & Hermes)**
 
----
+**OpenCode (The Builder / Executor):** An open-source terminal coding agent that connects to LLMs via OpenAI-compatible APIs (like NVIDIA NIM) and has direct access to file-system (`read`, `write`, `edit`) and shell (`bash`) tools so it can write code, run `go test`, and fix its own errors.
+
+**Hermes (The Planner / Memory Agent):** A stateful agent runtime with persistent memory (`~/.hermes`) used as the senior architect in Stage 4—analyzing requirements, recalling conventions, and writing `PLAN.md` before any code is generated.
+
+**Why Use Both Together:** Separating **planning (Hermes)** from **execution (OpenCode)** and **independent auditing (`qwen/qwen4-35b-a3b`)** mirrors a real engineering team: a Tech Lead defines the architecture, a Developer implements the code, and a Code Reviewer validates it against the spec.
+
+The factory pattern demonstrated here is transferable to many domains beyond Go code generation.
 
 ### Stage 1 — Foundation / Single-Agent Execution
 **What was built:** Basic LLM API integration and structured prompting to generate Go code from a task specification. The agent reads a description, writes code, and produces output artifacts.
@@ -67,7 +75,7 @@ This decomposition—planning → implementation → testing → review—is the
 
 **The engineering concept:** Adding an adversarial reviewer model that checks code against the explicit task specification and the Hermes plan, without seeing the OpenCode prompt. When the reviewer requests changes, those blocking issues are routed back to OpenCode for a targeted fix, then tests are re-run, then the reviewer is invoked again. With `max_retries = 1`, the pipeline converges: either the code is approved on the second attempt, or the pipeline aborts cleanly.
 
-**What limitation motivated the next stage (beyond the current scope):** Beyond Stage 4, one could add iterative convergence beyond 2 retries, human-in-the-loop approval, or weighted model routing, but the current pipeline is designed to be bounded, deterministic, and production-ready.
+Beyond Stage 4, the pipeline is designed to be bounded, deterministic, and production-ready.
 
 ---
 
@@ -76,18 +84,17 @@ This decomposition—planning → implementation → testing → review—is the
 ```mermaid
 flowchart TD
     subgraph Host\nOrchestrator\n    HQ[run-and-push.ps1]
-end
-subgraph Docker Sandbox\n    DS[Container: ai-agent-factory]\n    direction LR
-    DS1[factoryuser]\n    DS2[/app/workspace/]\n    DS3[/app/reports/]\n    DS4[Hermes Agent]\n    DS5[OpenCode]\n    DS6[go test ./...]\n    DS7[qwen/qwen4-35b-a3b]\nend
-    
+    end
+    subgraph Docker\ Sandbox\n    direction LR\n    DS[Container: ai-agent-factory]\n    DS1[factoryuser]\n    DS2[/app/workspace/]\n    DS3[/app/reports/]\n    DS4[Hermes Agent]\n    DS5[OpenCode]\n    DS6[go test ./...]\n    DS7[qwen/qwen4-35b-a3b]\nend
+
     HQ -->|docker run| DS
     DS -->|Hermes chat| DS4
-    DS4 -->|PLAN.md| DS3\n    plan.md
+    DS4 -->|PLAN.md| DS3
     DS -->|opencode run| DS5
     DS5 -->|main.go + main_test.go| DS2
-    DS2 -->|go test ./...| DS6\n    test_metrics
+    DS2 -->|go test ./...| DS6
     DS6 -->|pass/fail| DS5\n    (fix & retry)
-    DS2 -->|Go files| DS7\n    NVIDIA Reviewer\n    plan_text + task_description
+    DS2 -->|Go files| DS7\n    NVIDIA\ Reviewer\n    plan_text + task_description
     DS7 -->|review.md + APPROVED/CHANGES_REQUESTED| DS3\n    review.md
     HQ -->|docker exit code| HQ
     HQ -->|STAGE_4_COMPLETED.md| HQ\n    marker file
@@ -128,13 +135,13 @@ The result: even if an LLM generates malicious code, the container environment s
 | `factory.py` | The multi-stage orchestration engine (Stages 1–4). |
 | `Dockerfile` | Builds the `ai-agent-factory` Docker image with Hermes, OpenCode, and Go tooling. |
 | `run-and-push.ps1` | Host-side script: starts the Docker container, runs `factory.py`, creates `STAGE_4_COMPLETED.md`, strips nested `.git` dirs, creates a Git branch, commits, pushes, and opens a PR via `gh`. |
-| `factory.py` | Stage 1: Hermes planning → `PLAN.md`; Stage 2: OpenCode build → `main.go` + `main_test.go`; Stage 3: `go test ./...`; Stage 4: NVIDIA review with converging retry loop. |
-| `opencode.json` | (Internal) OpenCode configuration/preferences (handled internally by OpenCode; not user-edited). |
 | `workspace/<run_id>/` | Timestamped run directory, e.g. `event-dedup-20261226-051203-abc123`. Contains `main.go`, `main_test.go`, and any generated output. **Nested `.git` directories are stripped by `run-and-push.ps1`.** |
 | `reports/` | Per-run artifacts: `telemetry.json`, `plan.md`, `implementation.log`, `review.md`, `tests.txt`, `repairs.log`, `STAGE_4_COMPLETED.md`. |
-| `STAGE_4_COMPLETED.md` | Marker file written by `run-and-push.ps1` after successful execution: `Stage 4: exercise completed successfuly\nTimestamp: 20261226-051203`. |
+| `STAGE_4_COMPLETED.md` | Marker file written by `run-and-push.ps1` after successful execution: `Stage 4: exercise completed successfully\nTimestamp: 20261226-051203`. |
 | `LESSONS_LEARNED.md` | Engineering post-mortem covering real hurdles solved during Stage 4 development. |
 | `Dockerfile` | Defines the container image `ai-agent-factory:latest` with all dependencies, unprivileged user, and Hermes/OpenCode installed. |
+
+**Note:** Duplicate `factory.py` and `Dockerfile` rows have been removed from this table.
 
 ### Quickstart
 
@@ -167,19 +174,6 @@ The result: even if an LLM generates malicious code, the container environment s
    - `reports/review.md` — the NVIDIA reviewer's feedback
    - `workspace/event-dedup-*/` — the timestamped run directory with generated code
    - `STAGE_4_COMPLETED.md` — completion marker
-
----
-
-## Educational Value
-
-This lab walks software engineers through the evolution of AI-assisted development, from single-agent prompt-and-pray to a mature, multi-agent software factory. Each stage builds on the last, introducing one new capability at a time:
-
-- **Stage 1** teaches LLM API integration and the pitfalls of unverified generation.
-- **Stage 2** introduces tool use and deterministic test gates.
-- **Stage 3** adds containerization, state separation, and structured telemetry.
-- **Stage 4** combines multi-model review, self-healing loops, and automated delivery.
-
-Engineers new to AI agents learn not just *how* to call LLMs, but *why* orchestration, verification gates, and independent review are essential for production-quality software. The factory pattern demonstrated here is transferable to many domains beyond Go code generation.
 
 ---
 
